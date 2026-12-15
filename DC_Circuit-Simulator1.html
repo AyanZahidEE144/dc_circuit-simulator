@@ -1,0 +1,186 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DC Circuit Studio | Interactive Nodal Analysis</title>
+<style>
+:root{--bg:#080e1b;--panel:#101a2b;--panel2:#0c1525;--line:#24344b;--text:#e8f0fb;--muted:#8fa3bd;--cyan:#38d9f5;--green:#39e6a5;--amber:#ffbd59;--red:#ff6b7d;--grid:#203149}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#17304a 0,#080e1b 48%);color:var(--text);font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;color:var(--text);background:#17253a;border:1px solid #2b405d;border-radius:10px;padding:9px 12px;transition:.18s}button:hover{border-color:var(--cyan);background:#1b3049}button.active,.primary{background:linear-gradient(135deg,#087d91,#1766a6);border-color:#28cce8;color:white}.run{background:linear-gradient(135deg,#07895f,#0ca77b);border-color:#28d9a0;font-weight:700}.run.stop{background:linear-gradient(135deg,#a33c52,#c14a5e);border-color:#fa8291}
+header{height:auto;min-height:76px;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#0b1423eF;position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#13c9b0,#1878c9);display:grid;place-items:center;font-size:23px;box-shadow:0 8px 30px #00b8b044}.brand h1{font-size:17px;margin:0;letter-spacing:.2px}.brand p{margin:2px 0 0;color:var(--muted);font-size:11px;letter-spacing:1.2px;text-transform:uppercase}.actions{display:flex;gap:7px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:230px minmax(340px,1fr) 290px;gap:14px;padding:14px;max-width:1600px;margin:auto}.panel{background:linear-gradient(180deg,#111d30f5,#0d1727f5);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px #0003;overflow:hidden}.panel-head{padding:14px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panel-head h2{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:#b8c9dd;margin:0}.panel-body{padding:13px}.toolgrid{display:grid;gap:7px}.tool{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px}.tool .ico{width:29px;height:29px;border-radius:9px;background:#1e344d;display:grid;place-items:center;color:var(--cyan);font-size:16px}.tool small{display:block;color:var(--muted);font-size:10px;margin-top:1px}.tool.active{background:#103346;border-color:#1cbed8}.section-label{font-size:10px;color:#8298b3;text-transform:uppercase;letter-spacing:1.2px;margin:15px 0 8px}.field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;color:var(--muted);font-size:12px}.field input{width:105px;background:#091321;border:1px solid #2b405d;border-radius:8px;padding:7px;color:var(--text);text-align:right}.field input:focus{outline:1px solid var(--cyan)}.presets{display:flex;gap:5px;flex-wrap:wrap}.presets button{font-size:11px;padding:6px 8px}.workspace{min-height:650px;display:flex;flex-direction:column}.workspace-top{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}.mode{font-size:11px;color:var(--muted)}.mode b{color:var(--cyan)}.status{font-size:11px;color:var(--green);border:1px solid #1e755b;background:#0d3029;padding:6px 10px;border-radius:30px}.canvas-wrap{position:relative;flex:1;min-height:530px;background-color:#0a1423;background-image:radial-gradient(#263d59 1px,transparent 1px);background-size:22px 22px;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}.hint{padding:9px 14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#0a1525;border:1px solid #20344c;border-radius:12px;padding:11px}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.8px}.metric strong{display:block;font:600 19px ui-monospace,monospace;margin-top:5px;color:var(--cyan)}.metric.green strong{color:var(--green)}.data-list{display:grid;gap:0}.data-row{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;border-bottom:1px solid #1d2b40;font:11px ui-monospace,monospace}.data-row:last-child{border:0}.data-row span:first-child{color:var(--muted)}.data-row b{color:#dceaff;font-weight:600}.badge{font-size:9px;padding:3px 6px;border-radius:20px;background:#153d35;color:#57e5b2}.formula{font:11px/1.8 ui-monospace,monospace;color:#a8bed8;background:#091321;border:1px solid #20344c;border-radius:10px;padding:10px}.formula b{color:var(--amber)}.notice{font-size:11px;color:var(--muted);line-height:1.6}.mobile-tools{display:none}
+.modal-backdrop{position:fixed;inset:0;background:#040811cc;backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}.modal-backdrop.open{display:flex}.modal-card{background:linear-gradient(180deg,#132136,#0c1524);border:1px solid #2c4363;border-radius:16px;padding:18px;max-width:380px;width:100%;box-shadow:0 20px 50px #0008}.modal-card h3{margin:0 0 8px;font-size:15px;color:var(--text)}.modal-card p{margin:0 0 12px;font-size:12px;color:var(--muted)}.modal-card input{width:100%;background:#08111e;border:1px solid #2b405d;border-radius:8px;padding:9px 10px;color:var(--text);margin-bottom:12px}.modal-card input:focus{outline:1px solid var(--cyan)}.modal-actions{display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:1100px){.layout{grid-template-columns:205px minmax(300px,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr)}.right .panel-body{padding:10px}}
+@media(max-width:700px){header{padding:11px}.layout{display:flex;flex-direction:column;padding:9px}.workspace{order:1;min-height:520px}.left{order:2}.right{order:3;display:flex;flex-direction:column}.canvas-wrap{min-height:420px}.actions button{padding:7px 9px;font-size:11px}.brand h1{font-size:15px}.workspace{min-height:490px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">ϟ</div><div><h1>DC CIRCUIT STUDIO</h1><p>Interactive schematic · MNA solver</p></div></div>
+ <div class="actions">
+  <button id="runBtn" class="run stop">■ Stop simulation</button><button id="animBtn" class="active">Animation: ON</button><button id="clearBtn">Clear circuit</button>
+ </div>
+</header>
+<div class="layout">
+ <aside class="panel left">
+  <div class="panel-head"><h2>Components & tools</h2><span class="badge">EDITOR</span></div>
+  <div class="panel-body">
+   <div class="toolgrid" id="tools">
+    <button class="tool active" data-tool="select"><span class="ico">⌖</span><span>Select / switch<small>Tap a part to select or toggle</small></span></button>
+    <button class="tool" data-tool="wire"><span class="ico">⌁</span><span>Connect wire<small>Drag horizontally or vertically</small></span></button>
+    <button class="tool" data-tool="V"><span class="ico">⊕</span><span>DC voltage source<small>Ideal voltage supply</small></span></button>
+    <button class="tool" data-tool="I"><span class="ico">↗</span><span>DC current source<small>Independent current supply</small></span></button>
+    <button class="tool" data-tool="R"><span class="ico">Ω</span><span>Resistor<small>Ohmic resistance</small></span></button>
+    <button class="tool" data-tool="S"><span class="ico">⏻</span><span>Switch<small>Open / close a branch</small></span></button>
+    <button class="tool" data-tool="G"><span class="ico">⏚</span><span>Ground<small>0 V reference node</small></span></button>
+    <button class="tool" data-tool="erase"><span class="ico">⌫</span><span>Eraser<small>Remove a part or wire</small></span></button>
+   </div>
+   <div class="section-label">Selected component</div>
+   <div id="inspector" class="notice">Click a resistor or source in the diagram to edit its value. Use Rotate component 90° to change its direction. Add multiple components and connect both terminals with wires. Use Eraser to remove parts or wires.</div>
+   <div id="editBox" hidden>
+    <div class="field"><label>Name</label><input id="nameInput" type="text"></div>
+    <div class="field"><label id="valueLabel">Value</label><input id="valueInput" type="text"></div>
+    <button id="applyBtn" class="primary" style="width:100%;margin-top:5px">Apply changes</button>
+    <button id="rotatePartBtn" style="width:100%;margin-top:7px">↻ Rotate component 90°</button>
+    <div class="presets" id="presets" style="margin-top:8px"></div>
+   </div>
+   <div class="section-label">How to use</div>
+   <div class="notice">1. Choose a component tool and click a grid point to place it.<br>2. Choose Wire and drag between grid points to connect components.<br>3. Click a switch to open or close it.<br>4. Add as many resistors and sources as you need. Click a resistor/source and enter your own value, or double-click it for quick editing.<br>5. Select a resistor or source and use “Rotate component 90°” to turn it horizontal/vertical.<br>6. Connect BOTH ends of every component with wires so it becomes part of the circuit and carries current.<br>7. While simulation is running, node voltages, branch currents, and live conventional current-flow animation are shown in real time.<br>8. Use Eraser to remove a component or wire.</div>
+  </div>
+ </aside>
+ <main class="panel workspace">
+  <div class="workspace-top"><div class="mode">ACTIVE TOOL: <b id="toolLabel">Select / switch</b></div><div class="status" id="status">● LIVE · CIRCUIT SOLVED</div></div>
+  <div class="canvas-wrap"><canvas id="cv"></canvas></div>
+  <div class="hint" id="hint">Live conventional current-flow animation is active. Click the switch (SW1) to toggle current flow, or edit component values to observe real-time changes.</div>
+ </main>
+ <aside class="right">
+  <section class="panel">
+   <div class="panel-head"><h2>Live measurements</h2><span class="badge" id="solverBadge">STANDBY</span></div>
+   <div class="panel-body"><div class="metric-grid">
+    <div class="metric"><span>Equivalent resistance</span><strong id="totalR">—</strong></div>
+    <div class="metric green"><span>Total source current</span><strong id="totalI">—</strong></div>
+    <div class="metric"><span>Highest node voltage</span><strong id="midV">—</strong></div>
+    <div class="metric green"><span>Source voltage</span><strong id="srcV">12 V</strong></div>
+   </div></div>
+  </section>
+  <section class="panel" style="margin-top:12px">
+   <div class="panel-head"><h2>Node voltages</h2><span class="badge" id="nodeCount">0 NODES</span></div><div class="data-list" id="nodes"><div class="data-row"><span>Run simulation to solve</span><b>—</b></div></div>
+  </section>
+  <section class="panel" style="margin-top:12px">
+   <div class="panel-head"><h2>Branch values (current / voltage)</h2><span class="badge" id="branchCount">0 BRANCHES</span></div><div class="data-list" id="branches"><div class="data-row"><span>Current / voltage drop</span><b>—</b></div></div>
+  </section>
+  <section class="panel" style="margin-top:12px">
+   <div class="panel-head"><h2>Calculation</h2><span class="badge">OHM'S LAW</span></div><div class="panel-body"><div class="formula" id="formula">Rtotal = R1 + R2<br>I = V / Rtotal<br>Vdrop = I × R</div></div>
+  </section>
+ </aside>
+</div>
+
+<!-- Custom Non-Blocking Dialog Modal (replaces alert/confirm/prompt) -->
+<div class="modal-backdrop" id="modalBackdrop">
+ <div class="modal-card">
+  <h3 id="modalTitle">Edit Component</h3>
+  <p id="modalMessage"></p>
+  <input id="modalInput" type="text" hidden>
+  <div class="modal-actions">
+   <button id="modalCancelBtn">Cancel</button>
+   <button id="modalOkBtn" class="primary">OK</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id);
+const COLS=16,ROWS=12,STEP=42,ORIGIN={x:42,y:42},DIR=[[1,0],[0,1],[-1,0],[0,-1]];
+let state={parts:[],wires:[],counts:{R:0,V:0,S:0}},tool='select',selected=null,running=true,animEnabled=true,solution=null,drag=null,anim=0,lastFrameTime=0;
+
+// Custom non-blocking modal helper for notifications, confirmations, and value prompts
+function showDialog({title='Notice',message='',showInput=false,defaultValue='',showCancel=false}){
+ return new Promise(resolve=>{
+  const backdrop=$('modalBackdrop'),mTitle=$('modalTitle'),mMsg=$('modalMessage'),mInput=$('modalInput'),mCancel=$('modalCancelBtn'),mOk=$('modalOkBtn');
+  mTitle.textContent=title;
+  mMsg.textContent=message;
+  mInput.hidden=!showInput;
+  mInput.value=defaultValue;
+  mCancel.hidden=!showCancel;
+  backdrop.classList.add('open');
+  if(showInput){setTimeout(()=>{mInput.focus();mInput.select();},20);}else{setTimeout(()=>mOk.focus(),20);}
+  const cleanup=()=>{
+   backdrop.classList.remove('open');
+   mOk.onclick=null;
+   mCancel.onclick=null;
+   mInput.onkeydown=null;
+  };
+  mOk.onclick=()=>{const val=showInput?mInput.value:true;cleanup();resolve(val);};
+  mCancel.onclick=()=>{cleanup();resolve(showInput?null:false);};
+  mInput.onkeydown=e=>{if(e.key==='Enter')mOk.onclick();else if(e.key==='Escape')mCancel.onclick();};
+ });
+}
+
+function point(x,y){return{x:ORIGIN.x+x*STEP,y:ORIGIN.y+y*STEP}}
+function pointFromKey(k){return point(k%COLS,Math.floor(k/COLS))}
+function ends(c){let a=point(c.x,c.y);if(c.t==='G')return[a];let d=DIR[c.rot];return[a,point(c.x+d[0]*2,c.y+d[1]*2)]}
+function fits(c){return ends(c).every(p=>p.x>=ORIGIN.x-1&&p.y>=ORIGIN.y-1&&p.x<=ORIGIN.x+(COLS-1)*STEP+1&&p.y<=ORIGIN.y+(ROWS-1)*STEP+1)}
+function key(x,y){return y*COLS+x}
+function addWire(x1,y1,x2,y2){let dx=Math.sign(x2-x1),dy=Math.sign(y2-y1);while(x1!==x2||y1!==y2){let nx=x1+dx,ny=y1+dy,a=[x1,y1],b=[nx,ny];if(a[1]>b[1]||(a[1]===b[1]&&a[0]>b[0]))[a,b]=[b,a];let k=[...a,...b].join(',');if(!state.wires.includes(k))state.wires.push(k);x1=nx;y1=ny}}
+function demo(){
+ state={
+  parts:[
+   {t:'V',x:2,y:5,rot:1,val:12,name:'V1'},
+   {t:'R',x:4,y:3,rot:0,val:1000,name:'R1'},
+   {t:'S',x:6,y:3,rot:0,val:0,name:'SW1',on:true},
+   {t:'R',x:8,y:3,rot:0,val:1000,name:'R2'},
+   {t:'G',x:6,y:8,rot:1,val:0,name:'GND'}
+  ],
+  wires:[],
+  counts:{R:2,V:1,S:1}
+ };
+ addWire(2,5,2,3);
+ addWire(2,3,4,3);
+ addWire(10,3,12,3);
+ addWire(12,3,12,8);
+ addWire(12,8,6,8);
+ addWire(6,8,2,8);
+ addWire(2,8,2,7);
+ selected=null;
+ running=true;
+ solution=null;
+ $('runBtn').textContent='■ Stop simulation';
+ $('runBtn').classList.add('stop');
+ refresh();
+}
+function fmt(v,u){if(!Number.isFinite(v))return'—';let a=Math.abs(v);if(a>=1e6)return(v/1e6).toFixed(2)+' M'+u;if(a>=1e3)return(v/1e3).toFixed(2)+' k'+u;if(a>=1)return v.toFixed(2)+' '+u;if(a>=.001)return(v*1e3).toFixed(2)+' m'+u;return v.toExponential(2)+' '+u}
+function parse(s){let m=String(s).trim().match(/^([-+]?\d*\.?\d+)\s*(k|M|m|u|µ|n)?$/);if(!m)return NaN;return Number(m[1])*({k:1e3,M:1e6,m:1e-3,u:1e-6,'µ':1e-6,n:1e-9}[m[2]]||1)}
+
+function solve(){
+ const parent=Array.from({length:COLS*ROWS},(_,i)=>i),find=a=>parent[a]===a?a:(parent[a]=find(parent[a])),union=(a,b)=>parent[find(a)]=find(b);
+ const segs=state.wires.map(w=>w.split(',').map(Number));segs.forEach(([x,y,a,b])=>union(key(x,y),key(a,b)));
+ const grounds=state.parts.filter(c=>c.t==='G');if(!grounds.length)return{error:'Add a ground symbol (0 V reference) before running.'};
+ grounds.forEach(g=>union(key(g.x,g.y),key(grounds[0].x,grounds[0].y)));const g0=find(key(grounds[0].x,grounds[0].y));
+ const elems=state.parts.filter(c=>c.t!=='G').map(c=>{let e=ends(c);return{c,a:find(key(c.x,c.y)),b:find(key(c.x+DIR[c.rot][0]*2,c.y+DIR[c.rot][1]*2)),pa:key(c.x,c.y),pb:key(c.x+DIR[c.rot][0]*2,c.y+DIR[c.rot][1]*2)}});
+ let map=new Map(),pts=new Map(),n=0;elems.forEach(e=>[[e.a,e.pa],[e.b,e.pb]].forEach(([r,p])=>{if(r!==g0&&!map.has(r)){map.set(r,n++);pts.set(r,p)}}));
+ const sources=elems.filter(e=>e.c.t==='V'),N=n+sources.length;if(!N)return{error:'Place a voltage source or resistor.'};
+ let A=Array.from({length:N},()=>Array(N+1).fill(0));const ix=r=>r===g0?-1:map.get(r);
+ for(let i=0;i<n;i++)A[i][i]+=1e-12;
+ function conduct(a,b,g){let i=ix(a),j=ix(b);if(i>=0)A[i][i]+=g;if(j>=0)A[j][j]+=g;if(i>=0&&j>=0){A[i][j]-=g;A[j][i]-=g}}
+ let si=0;elems.forEach(e=>{let c=e.c;if(c.t==='R'){if(!(c.val>0))return;conduct(e.a,e.b,1/c.val)}else if(c.t==='S'&&c.on)conduct(e.a,e.b,1e6);else if(c.t==='I'){let i=ix(e.a),j=ix(e.b);if(i>=0)A[i][N]-=c.val;if(j>=0)A[j][N]+=c.val}else if(c.t==='V'){let i=ix(e.a),j=ix(e.b),r=n+si++;if(i>=0){A[i][r]++;A[r][i]++}if(j>=0){A[j][r]--;A[r][j]--}A[r][N]=c.val;e.k=r}});
+ // Gaussian elimination with partial pivoting
+ for(let c=0;c<N;c++){let p=c;for(let r=c+1;r<N;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;if(Math.abs(A[p][c])<1e-14)return{error:'Circuit cannot be solved. Check for shorted sources or disconnected branches.'};[A[c],A[p]]=[A[p],A[c]];let d=A[c][c];for(let k=c;k<=N;k++)A[c][k]/=d;for(let r=0;r<N;r++)if(r!==c){let f=A[r][c];for(let k=c;k<=N;k++)A[r][k]-=f*A[c][k]}}
+ const x=A.map(r=>r[N]),vol=r=>r===g0?0:x[map.get(r)],curr=new Map(),inj=new Map(),add=(p,v)=>inj.set(p,(inj.get(p)||0)+v);
+ elems.forEach(e=>{let c=e.c,dv=vol(e.a)-vol(e.b),i=c.t==='V'?x[e.k]:c.t==='I'?c.val:c.t==='R'?dv/c.val:(c.t==='S'&&c.on?dv*1e6:0);curr.set(c,{i,dv});add(e.pa,-i);add(e.pb,i)});
+ // Tree-based wire current estimates for each connected wire network
+ let adj=new Map(),ad=(a,b)=>{if(!adj.has(a))adj.set(a,[]);adj.get(a).push(b)};segs.forEach(([x,y,a,b])=>{ad(key(x,y),key(a,b));ad(key(a,b),key(x,y))});
+ let flows=[],seen=new Set();for(let s of adj.keys()){if(seen.has(s))continue;let order=[s],pr=new Map([[s,-1]]);seen.add(s);for(let h=0;h<order.length;h++)for(let q of adj.get(order[h]))if(!seen.has(q)){seen.add(q);pr.set(q,order[h]);order.push(q)}let total=order.reduce((z,p)=>z+(inj.get(p)||0),0),g=grounds.map(g=>key(g.x,g.y)).find(p=>pr.has(p));if(g!==undefined)inj.set(g,(inj.get(g)||0)-total);let sums=new Map(order.map(p=>[p,inj.get(p)||0]));for(let h=order.length-1;h>0;h--){let p=order[h],q=pr.get(p);flows.push({p,q,i:sums.get(p)});sums.set(q,sums.get(q)+sums.get(p))}}
+ let nodes=[...map.entries()].map(([r,i])=>({name:'N'+(i+1),v:x[i],p:pts.get(r)}));nodes.push({name:'GND',v:0,p:key(grounds[0].x,grounds[0].y)});return{nodes,curr,flows,elems,voltage:Math.max(0,...sources.map(e=>Math.abs(e.c.val)))}
+}
+
+function refresh(){solution=running?solve():null;updatePanels();draw()}
+
+function updatePanels(){
+ $('solverBadge').textContent=!running?'STANDBY':solution.error?'ERROR':'SOLVED';
+ $('status').textContent=!running?'● READY · SIMULATION STOPPED':solution.error?'● CHECK CIRCUIT · '+solution.error:'● LIVE · CIRCUIT SOLVED'+(animEnabled?' · CURRENT FLOW ANIMATED':'');
+ $('status').style.color=running&&!solution.error?'var(--green)':'var(--amber)';
+ if(!running||solution.error){$('totalR').textContent='—';$('totalI').textContent='—';$('midV').textContent='—';$('srcV').textContent='12 V';$('nodes').innerHTML='<div class="data-row"><span>'+(!running?'Run simulation to solve':solution.error)+'</span><b>—</b></div>';$('branches').innerHTML='<div class="data-row"><span>Waiting for solution</span><b>—</b></div>';$('nodeCount').textContent='0 NODES';$('branchCount').textContent='0 BRANCHES';$('formula').innerHTML='Rtotal = R1 + R2<br>I = V / Rtotal<br>Vdrop = I × R';return}
+ let sources=state.parts.filter(c=>c.t==='V'),source=sources[0],current=state.parts.filter(c=>c.t==='V'||c.t==='I').reduce((sum,c)=>sum+Math.abs(solution.curr.get(c)?.i||0),0),voltageSourceCurrent=source?Math.abs(solution.curr.get(source)?.i||0):0,eqR=sources.length===1?(voltageSourceCurrent>1e-12?Math.abs(source.val)/voltageSourceCurrent:Infinity):NaN,mid=solution.nodes.filter(n=>n.name!=='GND').sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))[0];
+ $('totalR').textContent=Number.isFinite(eqR)?fmt(eqR,'Ω'):eqR===Infinity?'∞ Ω':'Use 1 source';$('totalI').textContent=fmt(current,'A'
